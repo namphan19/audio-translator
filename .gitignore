@@ -8,3 +8,7 @@ jobs/
 source/
 video/*
 !video/art/
+
+# video ngang dau vao va short doc dau ra
+video169/
+video916/

@@ -9,6 +9,8 @@
   art                                 tai them tranh theo assets/art_list.txt
   artcheck TEN                        kiem tra tranh theo doan, do dai moi canh
   video TEN [--preview]               preview.mp4 hoac video.mp4
+  shorts VIDEO [--plan parts] [--check] [--only 01]
+                                      short doc 9:16 vao video916/ (xem pipeline/shorts.py)
   status TEN                          xem da xong buoc nao
 """
 
@@ -63,13 +65,16 @@ def status(job: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["setup", "new", "stt", "ref", "tts", "art", "artcheck", "video", "status"])
+    parser.add_argument("command", choices=["setup", "new", "stt", "ref", "tts", "art", "artcheck", "video", "shorts", "status"])
     parser.add_argument("name", nargs="?")
     parser.add_argument("--audio")
     parser.add_argument("--voice")
     parser.add_argument("--start", type=float)
     parser.add_argument("--end", type=float)
     parser.add_argument("--preview", action="store_true")
+    parser.add_argument("--only", default="", help="shorts: chi dung short co ten bat dau bang chuoi nay")
+    parser.add_argument("--plan", default="shorts", help="shorts: ten file ke hoach .md trong video916/TEN/")
+    parser.add_argument("--check", action="store_true", help="shorts: xem truoc khung hinh, khong dung video")
     args = parser.parse_args()
 
     if args.command == "setup":
@@ -78,6 +83,9 @@ def main() -> None:
         return run(".venv", "video.py", "--fetch")
     if not args.name:
         parser.error("thieu ten bai")
+    if args.command == "shorts":
+        return run(".venv", "shorts.py", args.name, "--only", args.only, "--plan", args.plan,
+                   *(["--check"] if args.check else []))
     job = ROOT / "jobs" / args.name
     if args.command == "new":
         if not (args.audio and args.voice):

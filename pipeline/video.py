@@ -21,10 +21,13 @@ ROOT = Path(__file__).resolve().parent.parent
 ART_DIR = ROOT / "assets" / "art"
 ART_LIST = ROOT / "assets" / "art_list.txt"
 MUSIC_DIR = ROOT / "assets" / "music"
+FONT_DIR = ROOT / "assets" / "fonts"  # font kem theo du an; Georgia cua Windows thieu 92 chu tieng Viet
 for bin_dir in (ROOT / ".venv" / "Lib" / "site-packages" / "nvidia").glob("*/bin"):
     os.environ["PATH"] = f"{bin_dir}{os.pathsep}{os.environ['PATH']}"
 
 FPS = 30
+# nen bang GPU; them muc chat luong ngay sau (so nho = dep hon, file to hon). cq 24 ngang x264 crf 20
+ENCODER = ("-c:v", "h264_nvenc", "-preset", "p6", "-rc", "vbr", "-b:v", "0", "-cq")
 FADE = 0.6
 SHOT_SECONDS = 25
 STYLES = ("wall", "pan", "detail", "split", "diptych")  # luan phien theo thu tu nay
@@ -42,7 +45,7 @@ PlayResY: 1080
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV
 Style: Sub,Arial,50,&H00FFFFFF,&H00000000,&H80000000,0,1,3,1,2,200,200,60
-Style: Title,Georgia,96,&H00E8F0F5,&H00000000,&H80000000,0,1,3,2,8,100,100,90
+Style: Title,Lora,96,&H00E8F0F5,&H00000000,&H80000000,0,1,3,2,8,100,100,90
 
 [Events]
 Format: Layer, Start, End, Style, Text
@@ -107,6 +110,11 @@ def ffmpeg(cwd: Path, *args: str) -> None:
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *args], check=True, cwd=cwd)
 
 
+def burn(work: Path, name: str = "subs.ass") -> str:
+    """Bo loc in phu de, dung font trong assets/fonts. Duong dan tuong doi de khoi vuong dau hai cham cua o dia."""
+    return f"subtitles={name}:fontsdir={Path(os.path.relpath(FONT_DIR, work)).as_posix()}"
+
+
 def norm(word: str) -> str:
     return re.sub(r"\W", "", word.lower())
 
@@ -118,7 +126,11 @@ def align(audio: Path, words: list[str]) -> list[tuple[str, float, float]]:
     model = WhisperModel("large-v3", device="cuda", compute_type="int8_float16")
     segments, _ = model.transcribe(str(audio), language="vi", word_timestamps=True,
                                    vad_filter=True, condition_on_previous_text=False)
-    heard = [w for s in segments for w in s.words]
+    return fit_times(words, [w for s in segments for w in s.words])[0]
+
+
+def fit_times(words: list[str], heard: list) -> tuple[list[tuple[str, float, float]], list[bool]]:
+    """Gan moc thoi gian cua tu nghe duoc cho chu dung; tu khong khop thi chia deu khoang trong."""
     matcher = difflib.SequenceMatcher(None, [norm(w) for w in words],
                                       [norm(w.word) for w in heard], autojunk=False)
     times: list[tuple[float, float] | None] = [None] * len(words)
@@ -141,7 +153,7 @@ def align(audio: Path, words: list[str]) -> list[tuple[str, float, float]]:
         step = max(end - start, 0.0) / (j - i)
         result += [(words[k], start + step * (k - i), start + step * (k - i + 1)) for k in range(i, j)]
         i = j
-    return result
+    return result, [t is not None for t in times]
 
 
 def split_cue(words: list) -> list[list]:
@@ -265,7 +277,7 @@ def clip(work: Path, index: int, style: str, images: list[Path], frames: int) ->
     out = f"{index:03}.mp4"
     ffmpeg(work, "-i", "still.png", "-vf",
            f"{motion},fade=t=in:d={FADE},fade=t=out:st={max(frames / FPS - FADE, 0):.3f}:d={FADE},format=yuv420p",
-           "-frames:v", str(frames), "-r", str(FPS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", out)
+           "-frames:v", str(frames), "-r", str(FPS), *ENCODER, "16", out)
     return out
 
 
@@ -405,9 +417,9 @@ def render(job: Path, preview: bool) -> None:
     (work / "clips.txt").write_text("".join(f"file '{n}'\n" for n in names), encoding="utf-8")
 
     out = job / ("preview.mp4" if preview else "video.mp4")
-    ffmpeg(work, "-f", "concat", "-safe", "0", "-i", "clips.txt", "-i", str(audio), "-vf", "subtitles=subs.ass",
-           "-map", "0:v", "-map", "1:a", "-t", f"{duration:.2f}", "-c:v", "libx264", "-preset", "medium",
-           "-crf", "20", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out))
+    ffmpeg(work, "-f", "concat", "-safe", "0", "-i", "clips.txt", "-i", str(audio), "-vf", burn(work),
+           "-map", "0:v", "-map", "1:a", "-t", f"{duration:.2f}", *ENCODER, "24",
+           "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out))
     print(f"xong: {out} ({duration:.0f}s)")
 
 

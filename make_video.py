@@ -205,7 +205,7 @@ PlayResY: 1080
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV
 Style: Sub,Arial,50,&H00FFFFFF,&H00000000,&H80000000,0,1,3,1,2,200,200,60
-Style: Title,Georgia,96,&H00E8F0F5,&H00000000,&H80000000,0,1,3,2,8,100,100,90
+Style: Title,Lora,96,&H00E8F0F5,&H00000000,&H80000000,0,1,3,2,8,100,100,90
 
 [Events]
 Format: Layer, Start, End, Style, Text
@@ -254,7 +254,7 @@ def render() -> None:
     (VIDEO / "clips.txt").write_text("".join(f"file '{n}'\n" for n in names), encoding="utf-8")
 
     ffmpeg("-f", "concat", "-safe", "0", "-i", "clips.txt", "-i", str(AUDIO),
-           "-vf", "subtitles=subs.ass", "-map", "0:v", "-map", "1:a", "-t", f"{duration:.2f}",
+           "-vf", "subtitles=subs.ass:fontsdir=../assets/fonts", "-map", "0:v", "-map", "1:a", "-t", f"{duration:.2f}",
            "-c:v", "libx264", "-preset", "medium", "-crf", "20",
            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "source_vi.mp4")
     print(f"done: video/source_vi.mp4 {duration:.0f}s")

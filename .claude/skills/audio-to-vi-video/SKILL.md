@@ -1,6 +1,6 @@
 ---
 name: audio-to-vi-video
-description: Biến audio tiếng Anh thành video tiếng Việt (phiên âm, dịch, đọc bằng giọng mẫu, dựng tranh + phụ đề). Dùng khi người dùng muốn làm video tiếng Việt, lồng tiếng Việt, hoặc chạy lại một bước của quy trình này.
+description: Biến audio tiếng Anh thành video tiếng Việt (phiên âm, dịch, đọc bằng giọng mẫu, dựng tranh + phụ đề). Dùng khi người dùng muốn làm video tiếng Việt, lồng tiếng Việt, làm video dọc 9:16 (short hoặc chia phần) từ video ngang, hoặc chạy lại một bước của quy trình này.
 ---
 
 # Audio tiếng Anh → video tiếng Việt
@@ -25,6 +25,7 @@ Người dùng nói tiếng Việt.
 | 6b. Chọn tranh theo nội dung | Claude viết `jobs/TEN/art_list.txt`, rồi `python dub.py artcheck TEN` | |
 | 7. Video thử | `python dub.py video TEN --preview` | **Chờ người dùng xem và duyệt** |
 | 8. Video đầy đủ | `python dub.py video TEN` | Người dùng tự xem |
+| 9. Video dọc | `python dub.py shorts jobs/TEN/video.mp4`, xem mục "Video dọc" | **Hỏi kiểu nào, rồi chờ người dùng xem và duyệt** |
 
 `python dub.py status TEN` cho biết đã xong bước nào. Bước 2, 6, 8 chạy lâu: chạy nền.
 GPU 6 GB: không chạy hai bước dùng GPU cùng lúc.
@@ -61,11 +62,40 @@ GPU 6 GB: không chạy hai bước dùng GPU cùng lúc.
 - Chỉ dùng bản ghi Public domain / CC0 (kiểm tra cả bản ghi, không chỉ tác phẩm); ghi nguồn vào `assets/music/CREDITS.txt`.
 - Nhạc to/nhỏ: sửa `MUSIC_DB` trong `pipeline/video.py`, rồi dựng lại video (không cần đọc lại giọng).
 
+## Video dọc 9:16 cho mạng xã hội (bước 9)
+Đầu vào: `jobs/TEN/video.mp4`, hoặc video ngang có sẵn trong `video169/TEN.mp4`. Đầu ra: `video916/TEN/`.
+Tiếng lấy từ video gốc, hình dựng lại từ tranh gốc trong `assets/art`, không cắt hình từ video ngang.
+
+Có hai kiểu, chưa rõ thì hỏi người dùng:
+
+| Kiểu | File kế hoạch | Cách chia |
+|---|---|---|
+| Trọn nội dung, chia phần | `parts.md` (`--plan parts`) | Khoảng 5 phút một phần, nối liền nhau, không bỏ câu nào; cắt ở chỗ chuyển ý |
+| Short chọn lọc | `shorts.md` (mặc định) | 25–60 giây; câu đầu gây tò mò, tự hiểu được, kết trọn ý |
+
+1. `python dub.py shorts VIDEO`: phiên âm, ghi `transcript.txt` và `words.json`.
+   Có dòng `CANH BAO` là Whisper bịa câu ("subscribe cho kênh…") đè lên lời thật: cắt riêng đoạn đó phiên âm lại,
+   rồi thay các từ của đoạn đó trong `words.json`. Khoảng trống vài giây không có chữ cũng phải kiểm tra.
+2. Viết file kế hoạch trong `video916/TEN/` (định dạng ở đầu `pipeline/shorts.py`).
+   - Lời: lấy từ `script_vi.md`; không có thì đối chiếu với phụ đề in trong video. Không chép nguyên chữ Whisper, không đổi lời.
+   - Tên file các phần: `01_phan_1`… Tiêu đề hai dòng: `title: Tên bài\N{\fs50}Phần 1/5 · Tên phần`.
+   - Tranh: 5–15 giây một tranh, hợp ý câu, không lặp trong cùng một phần.
+   - Nhạc: bản đầy đủ ghi hai bản trở lên, cách nhau dấu phẩy.
+     Video gốc đã có nhạc (có `jobs/TEN/music_list.txt`) thì bỏ dòng `music:`, nếu không hai bản nhạc chồng nhau.
+3. `python dub.py shorts VIDEO --plan parts --check`: xem `check_parts.jpg`. Tiêu đề đè lên mặt hoặc khung dọc cắt mất
+   nhân vật thì đổi tranh đó sang `fit`, hoặc chỉnh khoảng trượt. Làm lại đến khi ổn rồi mới dựng.
+4. `python dub.py shorts VIDEO --plan parts`: dựng tất cả (video 24 phút mất khoảng 4 phút). `--only 03` chỉ dựng phần 3.
+5. Kiểm tra độ dài, âm lượng (khoảng −14 LUFS) và vài khung hình. Không dùng Whisper để kết luận tiếng bị mất: so sóng âm với video gốc.
+6. Báo người dùng: YouTube Shorts chỉ nhận tối đa 3 phút, phần dài hơn sẽ thành video thường.
+
 ## Kiểu cảnh
 Video luân phiên năm kiểu theo `STYLES` trong `pipeline/video.py`: `wall` (tranh giữa, nền mờ), `pan` (tràn khung, lướt dọc theo tranh), `detail` (cận cảnh rồi lùi ra), `split` (tranh lệch một bên), `diptych` (hai tranh cạnh nhau).
 Muốn bỏ kiểu nào thì xóa khỏi `STYLES`. `SHOT_SECONDS` chỉnh độ dài mỗi cảnh.
 
 ## Những lỗi đã gặp
+- Tiêu đề bị trộn font, chữ đậm nhạt lệch nhau: font thiếu chữ tiếng Việt (Georgia thiếu 92 chữ như ơ, ư, ạ, ế).
+  Tiêu đề dùng Lora trong `assets/fonts/`. Đổi font khác thì phải là font có đủ chữ tiếng Việt, chép file `.ttf` tĩnh
+  (không phải variable font) vào thư mục đó, rồi xem thử câu "Người khó chịu, ẩn dưới sự tốt lên, bỡ ngỡ, kỷ luật".
 - `av>=16` làm `faster-whisper` 1.2.1 lỗi `metadata_errors`: giữ `av<16`.
 - `transformers` tự tải và chạy kernel từ Hugging Face (lỗi thiếu `triton`): giữ `USE_HUB_KERNELS=NO`.
 - Whisper hay bịa câu "Cảm ơn các bạn đã theo dõi" / "subscribe cho kênh…" ở khoảng lặng cuối file.
@@ -76,4 +106,4 @@ Muốn bỏ kiểu nào thì xóa khỏi `STYLES`. `SHOT_SECONDS` chỉnh độ 
 - Audio nguồn của người khác thì cần được phép trước khi đăng bản dịch.
 
 ## Cài đặt lại
-`python dub.py setup` (Windows, GPU NVIDIA, CUDA 12.8, Python 3.12, cần `ffmpeg` trong PATH).
+`python dub.py setup` (Windows, GPU NVIDIA, CUDA 12.8, Python 3.12–3.14, cần `ffmpeg` trong PATH).

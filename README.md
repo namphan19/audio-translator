@@ -19,12 +19,25 @@ python dub.py video bai2 --preview
 python dub.py video bai2
 ```
 
+## Video dọc cho mạng xã hội
+Nói với Claude, ví dụ: *"Làm video dọc từ `video169\shadow.mp4`, chia phần 5 phút giữ trọn nội dung"* hoặc *"cắt short từ video này"*.
+
+```
+python dub.py shorts video169\shadow.mp4                        # lần đầu: phiên âm
+# viết video916\shadow\parts.md (chia phần) hoặc shorts.md (short chọn lọc)
+python dub.py shorts video169\shadow.mp4 --plan parts --check   # xem trước khung hình: check_parts.jpg
+python dub.py shorts video169\shadow.mp4 --plan parts           # dựng tất cả các phần
+python dub.py shorts video169\shadow.mp4 --plan parts --only 03 # chỉ phần 3
+```
+Bỏ `--plan parts` thì dùng `shorts.md`.
+
 ## Thư mục
 | Đường dẫn | Nội dung |
 |---|---|
 | `dub.py`, `pipeline/` | Chương trình |
 | `assets/` | Thư viện tranh hết bản quyền dùng chung |
 | `jobs/<tên>/` | Đầu vào và kết quả của từng bài |
+| `video169/`, `video916/<tên>/` | Video ngang đầu vào, short dọc đầu ra |
 | `.venv`, `.venv-tts` | Môi trường Python (không di chuyển được, chuyển máy thì chạy `python dub.py setup`) |
 
 `transcribe.py`, `tts.py`, `make_video.py`, `source/`, `video/` thuộc bài đầu tiên (Carl Jung).
