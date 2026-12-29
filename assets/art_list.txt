@@ -1,0 +1,80 @@
+# Ten bai Wikipedia tieng Anh, moi dong mot tranh, theo thu tu xuat hien.
+# "@ten" = anh da co san trong assets/art/. Chu de hien tai: tam ly, bong toi, noi tam.
+@wanderer
+@mask
+@narcissus
+@reason
+Arnolfini Portrait
+The Cardsharps
+The Fortune Teller (Caravaggio)
+The Cheat with the Ace of Diamonds
+The Ambassadors (Holbein)
+The Monk by the Sea
+The Nightmare
+The Desperate Man
+The Conjurer (painting)
+Netherlandish Proverbs
+The Night Watch
+Las Meninas
+The Taking of Christ (Caravaggio)
+The Return of the Prodigal Son (Rembrandt)
+Melencolia I
+Melancholy (Munch)
+The Scream
+At Eternity's Gate
+L'Absinthe
+The Card Players
+The Night Café
+Ophelia (painting)
+The Tower of Babel (Bruegel)
+The Blind Leading the Blind
+The Death of Socrates
+Oath of the Horatii
+The Third of May 1808
+Witches' Sabbath (The Great He-Goat)
+The Death of Marat
+The Fallen Angel (painting)
+The Raft of the Medusa
+The Sea of Ice
+Christ in the Storm on the Sea of Galilee
+Isle of the Dead (painting)
+Two Men Contemplating the Moon
+The Abbey in the Oakwood
+Hope (Watts)
+The Calling of St Matthew (Caravaggio)
+Saint Jerome Writing (Caravaggio, Rome)
+The Starry Night
+Wheatfield with Crows
+The Fighting Temeraire
+# Mat na, persona
+Pierrot (Watteau)
+A Bar at the Folies-Bergère
+The Balcony (Manet)
+The Bellelli Family
+# Noi tam, co doc
+Philosopher in Meditation
+Magdalene with the Smoking Flame
+Girl Reading a Letter at an Open Window
+The Stages of Life
+# Lo au, met moi, ganh nang
+Anxiety (Munch)
+Ashes (Munch)
+The Sick Child (Munch)
+Prisoners Exercising
+Self-Portrait with Bandaged Ear
+Portrait of Dr. Gachet
+The Gleaners
+The Angelus (painting)
+# Lua chon, ao anh, chuyen hoa
+Landscape with the Fall of Icarus
+The Wounded Angel
+Death and Life
+Sisyphus (Titian)
+Pandora (painting)
+The Voyage of Life
+# Bo sung theo noi dung bai "Ngung Gat Dau": mac ca, so sach, ranh gioi, lo xich, thoat vai, nha chay
+Woman Holding a Balance
+The Threatened Swan
+The Goldfinch (painting)
+The Burning of the Houses of Lords and Commons
+The Art of Painting

@@ -1,0 +1,10 @@
+# moi truong Python
+.venv/
+.venv-tts/
+__pycache__/
+
+# du lieu tung bai, audio goc, giong mau, video
+jobs/
+source/
+video/
+voice/
