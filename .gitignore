@@ -3,8 +3,8 @@
 .venv-tts/
 __pycache__/
 
-# du lieu tung bai, audio goc, giong mau, video
+# du lieu tung bai, audio goc, video
 jobs/
 source/
-video/
-voice/
+video/*
+!video/art/
