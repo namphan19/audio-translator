@@ -3,6 +3,8 @@
 `video.py JOB [--preview | --check]` hoac `video.py --fetch` (tai tranh theo assets/art_list.txt).
 Ten rieng cua tung bai: JOB/art_list.txt (neu co) thay cho assets/art_list.txt.
 Trong JOB/art_list.txt, dong "= <may chu dau doan>" gan cac tranh ben duoi vao doan loi doc do.
+Mac dinh: moi tranh phu kin man hinh, moi dong mot canh (xem fullframe.py), chon vung cat bang "ten | cx cy w".
+Dong "!classic" trong art_list.txt: dung kieu cu (wall, pan, detail, split, diptych).
 Nhac nen (tuy chon): JOB/music_list.txt, moi dong mot ten file trong assets/music/, phat theo thu tu.
 """
 
@@ -29,7 +31,8 @@ FPS = 30
 # nen bang GPU; them muc chat luong ngay sau (so nho = dep hon, file to hon). cq 24 ngang x264 crf 20
 ENCODER = ("-c:v", "h264_nvenc", "-preset", "p6", "-rc", "vbr", "-b:v", "0", "-cq")
 FADE = 0.6
-SHOT_SECONDS = 25
+SHOT_SECONDS = 25  # kieu cu
+FULL_SECONDS = 14  # toan man hinh, khi danh sach khong chia doan
 STYLES = ("wall", "pan", "detail", "split", "diptych")  # luan phien theo thu tu nay
 PREVIEW_SECONDS = 60
 CUE_CHARS = 70
@@ -319,12 +322,14 @@ def script_words(job: Path) -> tuple[str, list[str]]:
     return title, " ".join(s for s in lines if s.strip() and not s.startswith(("#", "*("))).split()
 
 
-def sections(listing: Path, words: list[str]) -> list[tuple[int, str, list[Path]]]:
+def sections(listing: Path, words: list[str], crops: list | None = None) -> list[tuple[int, str, list[Path]]]:
     """Chia danh sach tranh theo cac dong "= <chu dau doan>": (vi tri tu, chu, tranh)."""
     spoken = [norm(w) for w in words]
     result: list[tuple[int, str, list[Path]]] = []
     missing = []
     for line in titles(listing):
+        if line.startswith("!"):
+            continue
         if line.startswith("="):
             phrase = [n for w in line[1:].split() if (n := norm(w))]
             after = result[-1][0] + 1 if result else 0
@@ -333,6 +338,7 @@ def sections(listing: Path, words: list[str]) -> list[tuple[int, str, list[Path]
                 raise SystemExit(f"Khong tim thay trong loi doc (hoac sai thu tu): {line}")
             result.append((at if result else 0, line[1:].strip(), []))
             continue
+        line, _, crop = (part.strip() for part in line.partition("|"))
         image = ART_DIR / f"{slug(line)}.jpg"
         if not image.exists():
             missing.append(line)
@@ -340,6 +346,9 @@ def sections(listing: Path, words: list[str]) -> list[tuple[int, str, list[Path]
         if not result:
             result.append((0, "", []))
         result[-1][2].append(image)
+        if crops is not None:
+            values = [float(v) for v in crop.split()]
+            crops.append(tuple(values + [0.5, 0.5, 1.0][len(values):]))
     empty = [phrase for _, phrase, images in result if not images]
     anchored = any(phrase for _, phrase, _ in result)
     if anchored and (missing or empty):
@@ -349,28 +358,59 @@ def sections(listing: Path, words: list[str]) -> list[tuple[int, str, list[Path]
     return result
 
 
+def is_full(listing: Path) -> bool:
+    return "!classic" not in titles(listing)
+
+
+def full_shots(parts: list, crops: list, begins: list[float], total: int) -> list[tuple[Path, tuple, int]]:
+    """Moi tranh trong danh sach la mot canh; chia deu thoi gian cua doan."""
+    shots, queue = [], iter(crops)
+    for (_, _, images), begin, end in zip(parts, begins, begins[1:]):
+        first, last = round(begin * FPS), min(round(end * FPS), total)
+        picked = [(image, next(queue)) for image in images]
+        if len(parts) == 1:  # danh sach khong chia doan (vd danh sach chung): lay vua du so canh
+            picked = picked[:max(1, round((last - first) / FPS / FULL_SECONDS))]
+        for k, (image, crop) in enumerate(picked):
+            length = (last - first) * (k + 1) // len(picked) - (last - first) * k // len(picked)
+            shots.append((image, crop, length))
+    return shots
+
+
 def check(job: Path) -> None:
     """In do dai uoc tinh moi canh theo so tu, khong can GPU."""
     job = job.resolve()
     words = script_words(job)[1]
     listing = job / "art_list.txt" if (job / "art_list.txt").exists() else ART_LIST
-    parts = sections(listing, words)
+    crops: list = []
+    parts = sections(listing, words, crops)
     audio = job / "narration.wav"
     total = seconds(audio) if audio.exists() else len(words) / 3.4
     ends = [at for at, _, _ in parts[1:]] + [len(words)]
     done = 0
+    full = is_full(listing)
     for (at, phrase, images), end in zip(parts, ends):
         length = total * (end - at) / len(words)
-        shots = plan(images, max(1, round(length / SHOT_SECONDS)) if not phrase else len(images), done)
+        if full and len(parts) == 1:
+            images = images[:max(1, round(length / FULL_SECONDS))]
+        shots = images if full else plan(
+            images, max(1, round(length / SHOT_SECONDS)) if not phrase else len(images), done)
         done += len(shots)
         each = length / len(shots)
-        note = "  <- them tranh" if each > 45 else "  <- bot tranh" if each < 15 else ""
+        longest, shortest = (22, 8) if full else (45, 15)
+        note = "  <- them tranh" if each > longest else "  <- bot tranh" if each < shortest else ""
         print(f"{int(total * at / len(words)) // 60:02}:{int(total * at / len(words)) % 60:02} "
               f"{len(images)} tranh, {len(shots)} canh x {each:.0f}s | {phrase}{note}")
     every = [image for _, _, images in parts for image in images]
     repeated = sorted({image.stem for image in every if every.count(image) > 1})
     if repeated:
         print("Tranh dung lap:", ", ".join(repeated))
+    if full:  # xem truoc bo cuc cua tung canh
+        from fullframe import sheet
+
+        shots = [(image, crop, 1) for image, crop in zip(every, crops)]
+        (job / "work").mkdir(exist_ok=True)
+        sheet(shots, [f"{i + 1}. {image.stem}" for i, image in enumerate(every)], job / "work" / "framing.jpg")
+        print(f"Xem bo cuc: {job / 'work'}/framing*.jpg")
 
 
 def render(job: Path, preview: bool) -> None:
@@ -378,6 +418,10 @@ def render(job: Path, preview: bool) -> None:
     work = job / "work" / "video"
     work.mkdir(parents=True, exist_ok=True)
     audio = job / "narration.wav"
+    listing = job / "art_list.txt" if (job / "art_list.txt").exists() else ART_LIST
+    if is_full(listing):
+        render_full(job, work, listing, preview)
+        return
     if preview:  # chi can preview.wav hoac doan dau cua narration.wav
         source = audio if audio.exists() else job / "preview.wav"
         audio = work / "head.wav"
@@ -395,7 +439,6 @@ def render(job: Path, preview: bool) -> None:
         duration += MUSIC_TAIL
         audio = add_music(work, audio, job / "music_list.txt", duration)
 
-    listing = job / "art_list.txt" if (job / "art_list.txt").exists() else ART_LIST
     parts = sections(listing, words)
     total = round(duration * FPS)
     begins = [0.0 if at == 0 else starts[at] for at, _, _ in parts] + [duration]
@@ -421,6 +464,32 @@ def render(job: Path, preview: bool) -> None:
            "-map", "0:v", "-map", "1:a", "-t", f"{duration:.2f}", *ENCODER, "24",
            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out))
     print(f"xong: {out} ({duration:.0f}s)")
+
+
+def render_full(job: Path, work: Path, listing: Path, preview: bool) -> None:
+    """Moc thoi gian luon tinh tren ca bai, nen ban thu giong het doan dau ban day du."""
+    from fullframe import render as draw
+
+    audio = job / "narration.wav"
+    if not audio.exists():
+        raise SystemExit("Can narration.wav. Chay: python dub.py tts TEN")
+    title, words = script_words(job)
+    timed = align(audio, words)
+    crops: list = []
+    parts = sections(listing, words, crops)
+    duration = seconds(audio)
+    if (job / "music_list.txt").exists():
+        duration += MUSIC_TAIL
+        audio = add_music(work, audio, job / "music_list.txt", duration)
+    begins = [0.0 if at == 0 else timed[at][1] for at, _, _ in parts] + [duration]
+    shots = full_shots(parts, crops, begins, round(duration * FPS))
+    if preview:
+        duration = min(duration, PREVIEW_SECONDS)
+        timed = [w for w in timed if w[2] <= duration]
+    write_subtitles(work, job, cues(timed), title, preview)
+    out = job / ("preview.mp4" if preview else "video.mp4")
+    draw(work, shots, FPS, round(duration * FPS), audio, burn(work), (*ENCODER, "22"), out)
+    print(f"xong: {out} ({duration:.0f}s, {len(shots)} canh)")
 
 
 def main() -> None:

@@ -35,7 +35,7 @@ GPU 6 GB: không chạy hai bước dùng GPU cùng lúc.
 - Văn xuôi tự nhiên, chia đoạn. Dòng đầu là `# Tiêu đề` (hiện ở đầu video).
 - Viết số và từ viết tắt theo cách đọc thành tiếng.
 - Audio lặp lại nguyên đoạn thì dịch một lần, ghi chú bằng một dòng bắt đầu `*(` (không được đọc), và báo người dùng.
-- Thuật ngữ Jung: "shadow" = "Cái Bóng".
+- Thuật ngữ Jung: chỉ giữ tiếng Anh sáu từ Self, ego, Shadow, Persona, Anima, Animus. Mọi thuật ngữ khác dịch tiếng Việt (nguyên mẫu, vô thức tập thể, vô thức cá nhân, cá nhân hóa…).
 
 ## Sửa lỗi giọng đọc
 - Tên riêng đọc sai: thêm vào `jobs/TEN/pronounce.txt`, mỗi dòng `Jung=Giung`. Văn bản và phụ đề giữ nguyên.
@@ -45,7 +45,7 @@ GPU 6 GB: không chạy hai bước dùng GPU cùng lúc.
 ## Chọn tranh theo nội dung (bước 6b, làm cho mọi bài)
 1. Đọc `script_vi.md`, chia theo ý thành các đoạn dài khoảng một đến ba phút.
 2. Mỗi đoạn ghi một dòng `= <vài chữ đầu đoạn, chép đúng từ bản dịch>`, bên dưới là tên tranh theo thứ tự.
-   Chọn tranh theo hình ảnh hoặc ý của đoạn đó. Mỗi cảnh khoảng 25–35 giây; `diptych` dùng hai tranh một cảnh.
+   Chọn tranh theo hình ảnh hoặc ý của đoạn đó. Mỗi dòng tranh là một cảnh, khoảng 8–20 giây.
 3. Ý nào kho chưa có tranh hợp: thêm tên bài Wikipedia vào `assets/art_list.txt`, chạy `python dub.py art`,
    xem từng ảnh mới rồi mới dùng. Tên tranh tải không được thì thay bằng tranh khác.
 4. `python dub.py artcheck TEN`: không còn dòng báo thêm/bớt tranh và không lặp tranh.
@@ -88,8 +88,15 @@ Có hai kiểu, chưa rõ thì hỏi người dùng:
 5. Kiểm tra độ dài, âm lượng (khoảng −14 LUFS) và vài khung hình. Không dùng Whisper để kết luận tiếng bị mất: so sóng âm với video gốc.
 6. Báo người dùng: YouTube Shorts chỉ nhận tối đa 3 phút, phần dài hơn sẽ thành video thường.
 
-## Kiểu cảnh
-Video luân phiên năm kiểu theo `STYLES` trong `pipeline/video.py`: `wall` (tranh giữa, nền mờ), `pan` (tràn khung, lướt dọc theo tranh), `detail` (cận cảnh rồi lùi ra), `split` (tranh lệch một bên), `diptych` (hai tranh cạnh nhau).
+## Kiểu dựng mặc định: toàn màn hình
+Người dùng đã duyệt kiểu này làm mặc định: tranh (hoặc một phần tranh) phủ kín khung, zoom rất nhẹ, mờ chồng giữa hai cảnh.
+- Khung cắt ghi sau tên tranh: `ten | tam_x tam_y be_rong` (tỷ lệ 0 đến 1; bề rộng 1 là thấy nhiều nhất).
+- `python dub.py artcheck TEN` ghi `jobs/TEN/work/framing*.jpg`: xem hết, sửa khung cắt mất mặt hoặc lộ viền rồi mới dựng.
+- Zoom và thời gian mờ chồng: `ZOOM`, `DISSOLVE` trong `pipeline/fullframe.py`.
+- Máy sau proxy, Whisper báo lỗi 401 khi model đã tải sẵn: đặt `HF_HUB_OFFLINE=1`.
+
+## Kiểu cũ (chỉ khi người dùng yêu cầu)
+Thêm dòng `!classic` vào `jobs/TEN/art_list.txt`. Video luân phiên năm kiểu theo `STYLES` trong `pipeline/video.py`: `wall` (tranh giữa, nền mờ), `pan` (tràn khung, lướt dọc theo tranh), `detail` (cận cảnh rồi lùi ra), `split` (tranh lệch một bên), `diptych` (hai tranh cạnh nhau).
 Muốn bỏ kiểu nào thì xóa khỏi `STYLES`. `SHOT_SECONDS` chỉnh độ dài mỗi cảnh.
 
 ## Những lỗi đã gặp

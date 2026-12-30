@@ -381,3 +381,63 @@ Sleep and his Half-brother Death
 #   @sideshow_daumier: https://commons.wikimedia.org/wiki/File:Sideshow_(Parade_de_Saltimbanques)_by_Honor%C3%A9_Daumier.jpg
 #   @harlequin_cezanne: https://commons.wikimedia.org/wiki/File:Arlequin,_par_Paul_C%C3%A9zanne,_NGA.jpg
 #   @swing_of_pulcinellas_tiepolo: https://commons.wikimedia.org/wiki/File:Ca%27_Rezzonico_-_Altalena_dei_pulcinelli_-_Giandomenico_Tiepolo.jpg
+# --- Nguyen mau Jung ---
+# Tu Nga, ca nhan hoa, toan ven
+The Ancient of Days
+Flammarion engraving
+@the_ladder_of_divine_ascent
+The Alchemist Discovering Phosphorus
+# Persona: vai dien, ve ngoai
+Portrait of Louis XIV
+The Blue Boy
+@masked_ball_at_the_opera
+The Duel After the Masquerade
+# Cai Bong
+@how_they_met_themselves
+The Sleep of Reason Produces Monsters
+@jacob_wrestling_delacroix
+@the_great_red_dragon_blake
+@the_temptation_of_saint_anthony_bosch
+@the_shadow_of_death_hunt
+@the_corinthian_maid_wright
+# Anima
+Lady Lilith
+@the_lady_of_shalott_waterhouse
+La Belle Dame sans Merci (Dicksee)
+@the_soul_of_the_rose
+@oedipus_and_the_sphinx_moreau
+@caresses_khnopff
+# Animus
+Joan of Arc (painting)
+Self-Portrait as the Allegory of Painting
+# Anh hung
+Saint George and the Dragon (Uccello)
+@napoleon_crossing_the_alps
+@bogatyrs_vasnetsov
+@ivan_tsarevich_grey_wolf
+# Nguoi Me, nha thong thai, giac mo
+@the_return_of_persephone
+Sistine Madonna
+The Child's Bath
+Whistler's Mother
+St. Jerome in His Study (Antonello da Messina)
+The Knight's Dream
+@jacobs_dream_ribera
+# Nguon (Wikimedia Commons, Public domain):
+#   @napoleon_crossing_the_alps: https://commons.wikimedia.org/wiki/File:David_-_Napoleon_crossing_the_Alps_-_Malmaison1.jpg
+#   @the_ladder_of_divine_ascent: https://commons.wikimedia.org/wiki/File:The_Ladder_of_Divine_Ascent_Monastery_of_St_Catherine_Sinai_12th_century.jpg
+#   @how_they_met_themselves: https://commons.wikimedia.org/wiki/File:Dante_Gabriel_Rossetti_-_How_They_Met_Themselves_(1851-60).jpg
+#   @jacob_wrestling_delacroix: https://commons.wikimedia.org/wiki/File:Jacob_Angel_Delacroix.jpg
+#   @the_shadow_of_death_hunt: https://commons.wikimedia.org/wiki/File:William_holman_hunt-the_shadow_of_death.jpg
+#   @the_corinthian_maid_wright: https://commons.wikimedia.org/wiki/File:Joseph_Wright_of_Derby._The_Corinthian_Maid._c.1782-5..jpg
+#   @the_temptation_of_saint_anthony_bosch: https://commons.wikimedia.org/wiki/File:Hieronymus_Bosch_-_Triptych_of_Temptation_of_St_Anthony_-_WGA2585.jpg
+#   @the_great_red_dragon_blake: https://commons.wikimedia.org/wiki/File:William_Blake_-_The_Great_Red_Dragon_and_the_Woman_Clothed_with_the_Sun_-_Google_Art_Project.jpg
+#   @the_soul_of_the_rose: https://commons.wikimedia.org/wiki/File:John_William_Waterhouse_-_The_Soul_of_the_Rose,_1903.jpg
+#   @caresses_khnopff: https://commons.wikimedia.org/wiki/File:Fernand_Khnopff_-_Caresses_-_Google_Art_Project.jpg
+#   @masked_ball_at_the_opera: https://commons.wikimedia.org/wiki/File:Masked_Ball_at_the_Opera_(1873)_Edouard_Manet_(National_Gallery_of_Art,_Washington_D.C.).jpg
+#   @bogatyrs_vasnetsov: https://commons.wikimedia.org/wiki/File:1898_Vasnetsov_Bogatyrs_anagoria.JPG
+#   @ivan_tsarevich_grey_wolf: https://commons.wikimedia.org/wiki/File:Moscou,_galerie_Tretiakov_Ivan-Tsarevitch_at_the_Grey_Wolf_(Vasnetsov).jpg
+#   @the_return_of_persephone: https://commons.wikimedia.org/wiki/File:Frederic_Leighton_-_The_Return_of_Persephone_(1891).jpg
+#   @jacobs_dream_ribera: https://commons.wikimedia.org/wiki/File:El_sue%C3%B1o_de_Jacob,_by_Jos%C3%A9_de_Ribera,_from_Prado_in_Google_Earth.jpg
+#   @the_lady_of_shalott_waterhouse: https://commons.wikimedia.org/wiki/File:John_William_Waterhouse_-_The_Lady_of_Shalott_-_Google_Art_Project.jpg
+#   @oedipus_and_the_sphinx_moreau: https://commons.wikimedia.org/wiki/File:Oedipus_and_the_Sphinx_MET_DP-14201-023.jpg
